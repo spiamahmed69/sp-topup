@@ -11,6 +11,8 @@ const LS = {
   settings: 'sptopup_settings',
   session: 'sptopup_session',
   adminSession: 'sptopup_admin_session',
+  wallet: 'sptopup_wallet',
+  topups: 'sptopup_topups',
 }
 
 export const DEFAULT_SETTINGS = {
@@ -82,6 +84,82 @@ export function saveOrder(order) {
 
 export function makeOrderId() {
   return 'SP-' + Math.floor(100000 + Math.random() * 900000)
+}
+
+// ---- ডেমো ওয়ালেট (localStorage; আসল টাকা নয়) ----
+// ব্যালেন্স প্রতি ব্যবহারকারীর ইমেইল অনুযায়ী; নতুন ব্যবহারকারী ৳0.00 থেকে শুরু।
+// টপ-আপ: গ্রাহক bKash/Nagad-এ টাকা পাঠিয়ে TrxID জমা দেয় → অ্যাডমিন অ্যাপ্রুভ
+// করলে ব্যালেন্সে যোগ হয়। অ্যাপ্রুভ একবারই ক্রেডিট হয় (ডাবল-ক্রেডিট প্রতিরোধ)।
+export const TOPUP_PREFIX = 'SP-TOP-'
+
+export function getWalletBalance(email) {
+  if (!email) return 0
+  return Number(readLS(LS.wallet, {})[email] || 0)
+}
+function setWalletBalance(email, amount) {
+  const all = readLS(LS.wallet, {})
+  all[email] = Math.max(0, Math.round(Number(amount) * 100) / 100)
+  writeLS(LS.wallet, all)
+  return all[email]
+}
+export function makeTopUpId() {
+  return TOPUP_PREFIX + Math.floor(100000 + Math.random() * 900000)
+}
+export function addTopUpRequest({ amount, method, senderMobile, trxId, email, name }) {
+  const req = {
+    id: makeTopUpId(), amount: Number(amount), method, senderMobile,
+    trxId: String(trxId || '').trim(), email, name: name || '',
+    status: 'Pending', createdAt: Date.now(), updatedAt: Date.now(),
+  }
+  const list = readLS(LS.topups, [])
+  list.unshift(req)
+  writeLS(LS.topups, list)
+  return req
+}
+export function getTopUpRequests() {
+  return [...readLS(LS.topups, [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+}
+export function getTopUpRequestsByEmail(email) {
+  return getTopUpRequests().filter((r) => r.email === email)
+}
+export function approveTopUpRequest(id) {
+  const list = readLS(LS.topups, [])
+  const req = list.find((r) => r.id === id)
+  if (!req || req.status === 'Approved') return req || null
+  req.status = 'Approved'
+  req.updatedAt = Date.now()
+  writeLS(LS.topups, list)
+  setWalletBalance(req.email, getWalletBalance(req.email) + Number(req.amount || 0))
+  return req
+}
+export function rejectTopUpRequest(id) {
+  const list = readLS(LS.topups, [])
+  const req = list.find((r) => r.id === id)
+  if (!req) return null
+  req.status = 'Rejected'
+  req.updatedAt = Date.now()
+  writeLS(LS.topups, list)
+  return req
+}
+export function deductFromWallet(email, amount) {
+  if (!email || getWalletBalance(email) < amount) return false
+  setWalletBalance(email, getWalletBalance(email) - amount)
+  return true
+}
+// ব্যালেন্স হিস্ট্রি: টপ-আপ (ক্রেডিট) + ওয়ালেটে কেনা অর্ডার (ডেবিট)
+export function getWalletHistory(email) {
+  const credits = getTopUpRequestsByEmail(email).map((r) => ({
+    type: 'credit', id: r.id, amount: r.amount, method: r.method, status: r.status, createdAt: r.createdAt,
+  }))
+  const debits = getOrders()
+    .filter((o) => o.paymentMethod === 'wallet' && o.customerEmail === email)
+    .map((o) => ({ type: 'debit', id: o.id, amount: o.amount, productName: o.productName, status: o.status, createdAt: o.createdAt }))
+  return [...credits, ...debits].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+}
+export function paymentLabel(m) {
+  if (m === 'wallet') return 'ডেমো ওয়ালেট'
+  if (m === 'bkash') return 'bKash'
+  return 'Nagad'
 }
 
 export async function fetchRemoteOrders() {
