@@ -120,7 +120,7 @@ export default function Checkout() {
           </div>
           <div className="flex justify-between items-center mt-3 text-sm">
             <span className="text-slate-500">{game.nameBn} ({game.name}) · মোট দিতে হবে</span>
-            <Link to={game.id === 'ff' ? '/free-fire' : '/pubg'} className="font-bold text-[#0b4ed8] hover:underline">প্যাকেজ পরিবর্তন করুন</Link>
+            <Link to={game.id === 'ff' ? '/free-fire' : '/pubg'} className="font-bold text-[#0B4ED8] hover:underline">প্যাকেজ পরিবর্তন করুন</Link>
           </div>
         </StepCard>
 
@@ -129,7 +129,7 @@ export default function Checkout() {
           {step > 1 ? (
             <div className="flex flex-wrap justify-between items-center gap-2 text-sm">
               <span className="text-slate-600">UID: <b className="text-slate-900">{uid}</b> · মোবাইল: <b className="text-slate-900">{mobile}</b> · সার্ভার: <b className="text-slate-900">{server}</b></span>
-              <button type="button" onClick={() => setStep(1)} className="font-bold text-[#0b4ed8] hover:underline">পরিবর্তন করুন</button>
+              <button type="button" onClick={() => setStep(1)} className="font-bold text-[#0B4ED8] hover:underline">পরিবর্তন করুন</button>
             </div>
           ) : (
             <form onSubmit={goStep2} className="space-y-4">
@@ -162,14 +162,14 @@ export default function Checkout() {
           ) : step > 2 ? (
             <div className="flex flex-wrap justify-between items-center gap-2 text-sm">
               <span className="text-slate-600">পেমেন্ট: <b className="text-slate-900">{pay?.label}</b> · {fmtBDT(product.price)}</span>
-              <button type="button" onClick={() => setStep(2)} className="font-bold text-[#0b4ed8] hover:underline">পরিবর্তন করুন</button>
+              <button type="button" onClick={() => setStep(2)} className="font-bold text-[#0B4ED8] hover:underline">পরিবর্তন করুন</button>
             </div>
           ) : (
             <div className="space-y-4">
               {methods.length === 0 && <p className="text-rose-600 text-sm">এই মুহূর্তে কোনো পেমেন্ট পদ্ধতি চালু নেই। সাপোর্টে যোগাযোগ করুন।</p>}
               <div className="grid grid-cols-2 gap-3">
                 {methods.map(([key, m]) => (
-                  <button key={key} type="button" onClick={() => setMethod(key)} className={`rounded-xl border-2 p-4 text-left ${method === key ? 'border-[#2563eb] bg-blue-50' : 'border-slate-200 bg-white'}`}>
+                  <button key={key} type="button" onClick={() => setMethod(key)} className={`rounded-xl border-2 p-4 text-left ${method === key ? 'border-[#1447E6] bg-blue-50' : 'border-slate-200 bg-white'}`}>
                     <span className={`text-base sm:text-lg font-extrabold ${key === 'bkash' ? 'text-pink-600' : 'text-orange-500'}`}>{m.label}</span>
                     <span className="block text-sm text-slate-500 mt-1">Send Money — {fmtBDT(product.price)}</span>
                   </button>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getOrderById } from '../lib/store.js'
+import { getOrderById, paymentLabel } from '../lib/store.js'
 import { StatusBadge, fmtDate, DemoBanner, PageHero, HowItWorks } from '../components/Layout.jsx'
 import { fmtBDT } from '../data/products.js'
 
@@ -73,7 +73,7 @@ export default function Track() {
               <div>
                 <div className="flex gap-1 mt-5">
                   {steps.map((s, i) => (
-                    <div key={s} className={`flex-1 h-2 rounded-full ${i <= stepIdx ? 'bg-[#2563eb]' : 'bg-slate-200'}`} title={s} />
+                    <div key={s} className={`flex-1 h-2 rounded-full ${i <= stepIdx ? 'bg-[#1447E6]' : 'bg-slate-200'}`} title={s} />
                   ))}
                 </div>
                 <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
@@ -86,8 +86,8 @@ export default function Track() {
               <Row k="পণ্য" v={`${order.productName} — ${order.qty}`} />
               <Row k="Player UID" v={order.uid} />
               <Row k="পরিমাণ" v={fmtBDT(order.amount)} />
-              <Row k="পেমেন্ট পদ্ধতি" v={order.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} />
-              <Row k="Transaction ID" v={order.trxId} />
+              <Row k="পেমেন্ট পদ্ধতি" v={paymentLabel(order.paymentMethod)} />
+              <Row k="Transaction ID" v={order.trxId || '—'} />
               <Row k="পেমেন্ট স্ট্যাটাস" v={<StatusBadge status={order.paymentStatus} />} />
               <Row k="অর্ডার স্ট্যাটাস" v={<StatusBadge status={order.status} />} />
               <Row k="অর্ডারের সময়" v={fmtDate(order.createdAt)} />

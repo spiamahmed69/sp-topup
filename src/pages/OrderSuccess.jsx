@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getOrderById } from '../lib/store.js'
+import { getOrderById, paymentLabel } from '../lib/store.js'
 import { StatusBadge, fmtDate, PageHero, HowItWorks } from '../components/Layout.jsx'
 import { fmtBDT } from '../data/products.js'
 
@@ -26,18 +26,18 @@ export default function OrderSuccess() {
       />
       <div className="max-w-2xl mx-auto mt-6">
         <div className="landing-card p-6 sm:p-8 text-center">
-          <span className="inline-flex w-16 h-16 rounded-full bg-emerald-100 border border-emerald-300 items-center justify-center text-3xl text-emerald-600">✓</span>
+          <span className="inline-flex w-16 h-16 rounded-full bg-[#E7F6EC] border border-[#BBE5C8] items-center justify-center text-3xl text-[#16A34A]">✓</span>
           <div className="bg-blue-50 border border-blue-100 rounded-xl px-4 py-4 mt-5">
             <p className="text-xs text-slate-500">আপনার অর্ডার আইডি (সংরক্ষণ করুন)</p>
-            <p className="text-2xl font-extrabold text-[#f97316] tracking-wide">{order.id}</p>
-            <button onClick={() => navigator.clipboard?.writeText(order.id)} className="text-sm text-[#0b4ed8] underline mt-1">কপি করুন</button>
+            <p className="text-2xl font-extrabold text-[#0f172a] tracking-wide">{order.id}</p>
+            <button onClick={() => navigator.clipboard?.writeText(order.id)} className="text-sm text-[#0B4ED8] underline mt-1">কপি করুন</button>
           </div>
           <div className="text-left mt-6 space-y-2 text-sm">
             <Row k="গেম" v={`${order.gameBn} (${order.game})`} />
             <Row k="প্যাকেজ" v={`${order.productName} — ${order.qty}`} />
             <Row k="Player UID" v={order.uid} />
             <Row k="পরিমাণ" v={fmtBDT(order.amount)} />
-            <Row k="পেমেন্ট" v={`${order.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} — TrxID: ${order.trxId}`} />
+            <Row k="পেমেন্ট" v={order.paymentMethod === 'wallet' ? 'ডেমো ওয়ালেট — ব্যালেন্স থেকে কাটা হয়েছে' : `${paymentLabel(order.paymentMethod)} — TrxID: ${order.trxId}`} />
             <Row k="পেমেন্ট স্ট্যাটাস" v={<StatusBadge status={order.paymentStatus} />} />
             <Row k="অর্ডার স্ট্যাটাস" v={<StatusBadge status={order.status} />} />
             <Row k="অর্ডারের সময়" v={fmtDate(order.createdAt)} />

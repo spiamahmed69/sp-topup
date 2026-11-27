@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { adminLogin, adminLogout, isAdminLoggedIn, DEMO_ADMIN } from '../lib/auth.jsx'
-import { getOrders, getProducts, saveProducts, getSettings, saveSettings, saveOrder, isDemoMode } from '../lib/store.js'
+import { getOrders, getProducts, saveProducts, getSettings, saveSettings, saveOrder, isDemoMode, getTopUpRequests, approveTopUpRequest, rejectTopUpRequest, paymentLabel } from '../lib/store.js'
 import { StatusBadge, fmtDate, DemoBanner, PageHero } from '../components/Layout.jsx'
 import { fmtBDT, GAMES } from '../data/products.js'
 
@@ -48,7 +48,7 @@ export default function Admin() {
     <div>
       <DemoBanner />
       <PageHero badge="অ্যাডমিন ড্যাশবোর্ড" title="অ্যাডমিন ড্যাশবোর্ড" sub="অর্ডার, প্রোডাক্ট, পেমেন্ট ও সেটিংস — সব এক জায়গায়।">
-        <button onClick={() => { adminLogout(); setAuthed(false) }} className="bg-white text-[#0b4ed8] font-bold px-5 py-2.5 rounded-xl mt-5">লগআউট</button>
+        <button onClick={() => { adminLogout(); setAuthed(false) }} className="bg-white text-[#0B4ED8] font-bold px-5 py-2.5 rounded-xl mt-5">লগআউট</button>
       </PageHero>
       <div className="flex flex-wrap gap-2 mt-6">
         {TABS.map(([k, label]) => (
@@ -101,7 +101,7 @@ function Overview() {
           {Object.keys(stats.byGame).length === 0 ? <p className="text-sm text-slate-500 mt-3">এখনো কোনো অর্ডার নেই।</p> : (
             <div className="mt-3 space-y-2">
               {Object.entries(stats.byGame).map(([g, v]) => (
-                <div key={g} className="flex justify-between text-sm"><span className="text-slate-600">{g}</span><b className="text-[#f97316]">{fmtBDT(v)}</b></div>
+                <div key={g} className="flex justify-between text-sm"><span className="text-slate-600">{g}</span><b className="text-[#0f172a]">{fmtBDT(v)}</b></div>
               ))}
             </div>
           )}
@@ -111,7 +111,7 @@ function Overview() {
           {orders.slice(0, 5).map((o) => (
             <div key={o.id} className="flex justify-between items-center gap-2 py-2 border-b border-slate-100 text-sm">
               <span className="text-slate-600">{o.id} · {o.productName}</span>
-              <span className="flex items-center gap-2"><b className="text-[#f97316]">{fmtBDT(o.amount)}</b><StatusBadge status={o.status} /></span>
+              <span className="flex items-center gap-2"><b className="text-[#0f172a]">{fmtBDT(o.amount)}</b><StatusBadge status={o.status} /></span>
             </div>
           ))}
           {orders.length === 0 && <p className="text-sm text-slate-500 mt-3">এখনো কোনো অর্ডার নেই।</p>}
@@ -147,7 +147,7 @@ function ProductsTab() {
         <h3 className="font-bold text-slate-900 text-lg">প্রোডাক্ট ম্যানেজমেন্ট ({products.length})</h3>
         <button onClick={() => startEdit(null)} className="btn-primary !py-2 text-sm">+ নতুন প্রোডাক্ট</button>
       </div>
-      {msg && <p className="text-emerald-600 text-sm mt-2">{msg}</p>}
+      {msg && <p className="text-[#16A34A] text-sm mt-2">{msg}</p>}
       {editing && (
         <form onSubmit={save} className="landing-card p-5 mt-4 grid sm:grid-cols-2 gap-4">
           <div><label className="label">নাম *</label><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
@@ -215,9 +215,9 @@ function OrdersTab() {
           {list.length === 0 && <p className="p-6 text-slate-500 text-sm">কোনো অর্ডার পাওয়া যায়নি।</p>}
           {list.map((o) => (
             <button key={o.id} onClick={() => { setSelected(o); setNote(o.notes || '') }} className={`w-full text-left px-4 py-3 hover:bg-blue-50/60 ${selected?.id === o.id ? 'bg-blue-50' : ''}`}>
-              <span className="flex justify-between gap-2"><b className="text-slate-900">{o.id}</b><b className="text-[#f97316]">{fmtBDT(o.amount)}</b></span>
+              <span className="flex justify-between gap-2"><b className="text-slate-900">{o.id}</b><b className="text-[#0f172a]">{fmtBDT(o.amount)}</b></span>
               <span className="flex justify-between gap-2 mt-1 text-xs text-slate-500"><span>{o.productName} · UID {o.uid}</span><StatusBadge status={o.status} /></span>
-              <span className="text-xs text-slate-500">{fmtDate(o.createdAt)} · {o.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} · {o.paymentStatus}</span>
+              <span className="text-xs text-slate-500">{fmtDate(o.createdAt)} · {paymentLabel(o.paymentMethod)} · {o.paymentStatus}</span>
             </button>
           ))}
         </div>
@@ -229,7 +229,7 @@ function OrdersTab() {
               <Detail k="Player UID" v={`${selected.uid} (${selected.server || 'BD'})`} />
               <Detail k="মোবাইল" v={selected.mobile} />
               <Detail k="পরিমাণ" v={fmtBDT(selected.amount)} />
-              <Detail k="পেমেন্ট" v={`${selected.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} — নম্বর ${selected.paymentNumber}`} />
+              <Detail k="পেমেন্ট" v={selected.paymentMethod === 'wallet' ? 'ডেমো ওয়ালেট — ব্যালেন্স থেকে কাটা হয়েছে' : `${paymentLabel(selected.paymentMethod)} — নম্বর ${selected.paymentNumber}`} />
               <Detail k="Transaction ID" v={selected.trxId} />
               <Detail k="পাঠানো নম্বর" v={selected.sender} />
               <Detail k="পেমেন্ট স্ট্যাটাস" v={<StatusBadge status={selected.paymentStatus} />} />
@@ -271,12 +271,56 @@ function Detail({ k, v }) {
 function PaymentsTab() {
   const [settings, setSettings] = useState(getSettings())
   const [msg, setMsg] = useState('')
+  const [requests, setRequests] = useState(getTopUpRequests())
+  const [reqFilter, setReqFilter] = useState('Pending')
+  const pendingCount = requests.filter((r) => r.status === 'Pending').length
+  function refreshRequests() { setRequests(getTopUpRequests()) }
   function save(e) {
     e.preventDefault(); saveSettings(settings); setMsg('পেমেন্ট সেটিংস সংরক্ষণ হয়েছে ✓')
   }
+  const shownRequests = reqFilter === 'all' ? requests : requests.filter((r) => r.status === reqFilter)
   return (
-    <form onSubmit={save} className="space-y-4 max-w-2xl">
-      {msg && <p className="text-emerald-600 text-sm font-semibold">{msg}</p>}
+    <div className="space-y-4 max-w-2xl">
+      {/* Wallet top-up requests */}
+      <div className="landing-card p-5">
+        <div className="flex flex-wrap justify-between items-center gap-3">
+          <h3 className="font-bold text-slate-900 text-lg">ওয়ালেট টপ-আপ অনুরোধ ({pendingCount} পেন্ডিং)</h3>
+          <select className="input !w-40 !py-2" value={reqFilter} onChange={(e) => setReqFilter(e.target.value)}>
+            <option value="Pending">পেন্ডিং</option>
+            <option value="Approved">অনুমোদিত</option>
+            <option value="Rejected">বাতিল</option>
+            <option value="all">সবগুলো</option>
+          </select>
+        </div>
+        <p className="text-xs text-slate-500 mt-1">অ্যাপ্রুভ করলে ব্যবহারকারীর ডেমো ওয়ালেটে টাকা যোগ হবে। TrxID নিজে যাচাই না করে কখনো অ্যাপ্রুভ করবেন না।</p>
+        {shownRequests.length === 0 ? (
+          <p className="text-sm text-slate-500 mt-4">কোনো টপ-আপ অনুরোধ নেই।</p>
+        ) : (
+          <div className="divide-y divide-slate-100 mt-3">
+            {shownRequests.map((r) => (
+              <div key={r.id} className="py-3 text-sm">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <b className="text-slate-900">{r.id}</b>
+                  <b className="text-[#F97316]">{fmtBDT(r.amount)}</b>
+                </div>
+                <p className="text-slate-600 mt-1">{r.name || r.email} · {r.email}</p>
+                <p className="text-slate-500 text-xs mt-0.5">{paymentLabel(r.method)} · পাঠানো নম্বর {r.senderMobile} · TrxID {r.trxId} · {fmtDate(r.createdAt)}</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <StatusBadge status={r.status === 'Pending' ? 'Payment Verification' : r.status === 'Approved' ? 'Completed' : 'Rejected'} />
+                  {r.status === 'Pending' && (
+                    <>
+                      <button onClick={() => { approveTopUpRequest(r.id); refreshRequests() }} className="btn-primary !py-1.5 !px-3 text-xs">✓ অ্যাপ্রুভ — ব্যালেন্স যোগ করুন</button>
+                      <button onClick={() => { rejectTopUpRequest(r.id); refreshRequests() }} className="btn-ghost !py-1.5 !px-3 text-xs !text-rose-600">✕ বাতিল</button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <form onSubmit={save} className="space-y-4">
+      {msg && <p className="text-[#16A34A] text-sm font-semibold">{msg}</p>}
       {Object.entries(settings.payments).map(([key, m]) => (
         <div key={key} className="landing-card p-5 space-y-3">
           <div className="flex justify-between items-center">
@@ -291,6 +335,7 @@ function PaymentsTab() {
       <button className="btn-primary">পেমেন্ট সেটিংস সংরক্ষণ করুন</button>
       <p className="text-xs text-slate-500">আসল bKash/Nagad নম্বর এখানে বসান — নম্বর ছাড়া গ্রাহক পেমেন্ট করতে পারবে না।</p>
     </form>
+    </div>
   )
 }
 
@@ -305,7 +350,7 @@ function SettingsTab() {
     <div className="grid lg:grid-cols-2 gap-4">
       <form onSubmit={save} className="landing-card p-5 space-y-4">
         <h3 className="font-bold text-slate-900 text-lg">ওয়েবসাইট সেটিংস</h3>
-        {msg && <p className="text-emerald-600 text-sm font-semibold">{msg}</p>}
+        {msg && <p className="text-[#16A34A] text-sm font-semibold">{msg}</p>}
         <div><label className="label">অফার ব্যানার</label><input className="input" value={settings.offerBanner} onChange={(e) => setSettings({ ...settings, offerBanner: e.target.value })} /></div>
         <div><label className="label">হিরো শিরোনাম</label><input className="input" value={settings.heroTitle} onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })} /></div>
         <div><label className="label">হিরো সাবটাইটেল</label><textarea rows={2} className="input" value={settings.heroSubtitle} onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })} /></div>
