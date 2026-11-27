@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSettings } from '../lib/store.js'
-import { DemoBanner } from '../components/Layout.jsx'
+import { DemoBanner, PageHero, TrustStrip } from '../components/Layout.jsx'
 
 function Page({ title, children }) {
   useEffect(() => { document.title = `${title} | SP TopUp` }, [title])
   return (
-    <div className="max-w-3xl mx-auto">
-      <h1 className="text-3xl font-extrabold text-white">{title}</h1>
-      <div className="glass rounded-2xl p-6 mt-5 space-y-4 text-slate-300 leading-relaxed">{children}</div>
+    <div>
+      <PageHero badge={title} title={title} sub="" />
+      <div className="max-w-3xl mx-auto mt-6">
+        <div className="landing-card p-6 space-y-4 text-slate-600 leading-relaxed">{children}</div>
+      </div>
     </div>
   )
 }
@@ -30,29 +32,36 @@ export function Contact() {
     setSent(true)
   }
   return (
-    <div className="max-w-3xl mx-auto">
+    <div>
       <DemoBanner />
-      <h1 className="text-3xl font-extrabold text-white">যোগাযোগ ও সাপোর্ট</h1>
-      <p className="text-slate-400 mt-1">অর্ডার সংক্রান্ত যেকোনো সমস্যায় মেসেজ করুন — সাপোর্ট টিম {s.supportHours} উত্তর দেয়।</p>
-      <div className="grid sm:grid-cols-2 gap-4 mt-5">
-        <div className="glass rounded-2xl p-5"><p className="font-bold text-white">ইমেইল</p><p className="text-slate-300 mt-1">{s.supportEmail}</p></div>
-        <div className="glass rounded-2xl p-5"><p className="font-bold text-white">ফোন</p><p className="text-slate-300 mt-1">{s.supportPhone}</p></div>
-      </div>
-      {sent ? (
-        <div className="glass rounded-2xl p-8 mt-5 text-center">
-          <p className="text-xl font-bold text-emerald-400">মেসেজ পাঠানো হয়েছে ✓</p>
-          <p className="text-slate-400 mt-2">আমাদের সাপোর্ট টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে। অর্ডার আইডি থাকলে ট্র্যাক পেজেও অবস্থা দেখতে পারেন।</p>
-          <Link to="/track" className="btn-primary mt-5 inline-flex">অর্ডার ট্র্যাক করুন</Link>
+      <PageHero
+        badge="যোগাযোগ ও সাপোর্ট"
+        title="যোগাযোগ ও সাপোর্ট"
+        sub={`অর্ডার সংক্রান্ত যেকোনো সমস্যায় মেসেজ করুন — সাপোর্ট টিম ${s.supportHours} উত্তর দেয়।`}
+        chips={['২৪/৭ সাপোর্ট', 'দ্রুত উত্তর', 'অর্ডার আইডি দিয়ে ট্র্যাক করুন']}
+      />
+      <div className="max-w-3xl mx-auto mt-6">
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="landing-card p-5"><p className="font-bold text-slate-900">ইমেইল</p><p className="text-slate-600 mt-1">{s.supportEmail}</p></div>
+          <div className="landing-card p-5"><p className="font-bold text-slate-900">ফোন</p><p className="text-slate-600 mt-1">{s.supportPhone}</p></div>
         </div>
-      ) : (
-        <form onSubmit={submit} className="glass rounded-2xl p-5 mt-5 space-y-4">
-          <div><label className="label" htmlFor="cname">আপনার নাম *</label><input id="cname" className="input" value={name} onChange={(e) => setName(e.target.value)} required /></div>
-          <div><label className="label" htmlFor="cmob">মোবাইল নম্বর</label><input id="cmob" className="input" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, '').slice(0, 11))} placeholder="01XXXXXXXXX" /></div>
-          <div><label className="label" htmlFor="coid">অর্ডার আইডি (যদি থাকে)</label><input id="coid" className="input" value={orderId} onChange={(e) => setOrderId(e.target.value.toUpperCase())} placeholder="SP-XXXXXX" /></div>
-          <div><label className="label" htmlFor="cmsg">আপনার বার্তা *</label><textarea id="cmsg" rows={4} className="input" value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="আপনার সমস্যাটি বিস্তারিত লিখুন…" required /></div>
-          <button className="btn-primary w-full">মেসেজ পাঠান</button>
-        </form>
-      )}
+        {sent ? (
+          <div className="landing-card p-8 mt-5 text-center">
+            <p className="text-xl font-bold text-emerald-600">মেসেজ পাঠানো হয়েছে ✓</p>
+            <p className="text-slate-500 mt-2">আমাদের সাপোর্ট টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে। অর্ডার আইডি থাকলে ট্র্যাক পেজেও অবস্থা দেখতে পারেন।</p>
+            <Link to="/track" className="btn-primary mt-5 inline-flex">অর্ডার ট্র্যাক করুন</Link>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="landing-card p-5 mt-5 space-y-4">
+            <div><label className="label" htmlFor="cname">আপনার নাম *</label><input id="cname" className="input" value={name} onChange={(e) => setName(e.target.value)} required /></div>
+            <div><label className="label" htmlFor="cmob">মোবাইল নম্বর</label><input id="cmob" className="input" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, '').slice(0, 11))} placeholder="01XXXXXXXXX" /></div>
+            <div><label className="label" htmlFor="coid">অর্ডার আইডি (যদি থাকে)</label><input id="coid" className="input" value={orderId} onChange={(e) => setOrderId(e.target.value.toUpperCase())} placeholder="SP-XXXXXX" /></div>
+            <div><label className="label" htmlFor="cmsg">আপনার বার্তা *</label><textarea id="cmsg" rows={4} className="input" value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="আপনার সমস্যাটি বিস্তারিত লিখুন…" required /></div>
+            <button className="btn-primary w-full">মেসেজ পাঠান</button>
+          </form>
+        )}
+      </div>
+      <TrustStrip />
     </div>
   )
 }
@@ -98,11 +107,9 @@ export function Refund() {
 export function NotFound() {
   useEffect(() => { document.title = 'পেজ পাওয়া যায়নি | SP TopUp' }, [])
   return (
-    <div className="glass rounded-2xl p-10 text-center max-w-md mx-auto">
-      <p className="text-6xl font-extrabold grad-text">404</p>
-      <p className="text-xl font-bold text-white mt-3">এই পেজটি পাওয়া যায়নি</p>
-      <p className="text-slate-400 mt-2">লিংকটি ভুল হতে পারে বা পেজটি সরিয়ে নেওয়া হয়েছে।</p>
-      <Link to="/" className="btn-primary mt-5 inline-flex">হোমে ফিরুন</Link>
+    <div>
+      <PageHero badge="404" title="এই পেজটি পাওয়া যায়নি" sub="লিংকটি ভুল হতে পারে বা পেজটি সরিয়ে নেওয়া হয়েছে।" />
+      <div className="text-center mt-6"><Link to="/" className="btn-primary inline-flex">হোমে ফিরুন</Link></div>
     </div>
   )
 }

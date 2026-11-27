@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { adminLogin, adminLogout, isAdminLoggedIn, DEMO_ADMIN } from '../lib/auth.jsx'
 import { getOrders, getProducts, saveProducts, getSettings, saveSettings, saveOrder, isDemoMode } from '../lib/store.js'
-import { StatusBadge, fmtDate, DemoBanner } from '../components/Layout.jsx'
+import { StatusBadge, fmtDate, DemoBanner, PageHero } from '../components/Layout.jsx'
 import { fmtBDT, GAMES } from '../data/products.js'
 
 const TABS = [
@@ -18,27 +18,28 @@ export default function Admin() {
 
   if (!authed) {
     return (
-      <div className="max-w-md mx-auto">
+      <div>
         <DemoBanner />
-        <div className="glass rounded-2xl p-6 sm:p-8">
-          <h1 className="text-2xl font-extrabold text-white">অ্যাডমিন লগইন</h1>
-          <p className="text-sm text-slate-400 mt-1">শুধু অনুমোদিত অ্যাডমিন এই প্যানেলে প্রবেশ করতে পারেন।</p>
-          <form className="mt-5 space-y-4" onSubmit={(e) => {
-            e.preventDefault()
-            if (adminLogin(email, password)) setAuthed(true)
-            else setErr('ইমেইল বা পাসওয়ার্ড ভুল।')
-          }}>
-            <div><label className="label" htmlFor="aemail">ইমেইল *</label><input id="aemail" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
-            <div><label className="label" htmlFor="apass">পাসওয়ার্ড *</label><input id="apass" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
-            {err && <p className="text-rose-400 text-sm font-semibold">{err}</p>}
-            <button className="btn-primary w-full">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
-          </form>
-          {isDemoMode() && (
-            <div className="mt-5 bg-amber-500/10 border border-amber-500/40 rounded-xl px-4 py-3 text-sm text-amber-200">
-              ডেমো অ্যাডমিন: <b>{DEMO_ADMIN.email}</b> / <b>{DEMO_ADMIN.password}</b><br />
-              <span className="text-xs">লাইভে যাওয়ার আগে এই পাসওয়ার্ড অবশ্যই বদলাতে হবে (README দেখুন)।</span>
-            </div>
-          )}
+        <PageHero badge="অ্যাডমিন" title="অ্যাডমিন লগইন" sub="শুধু অনুমোদিত অ্যাডমিন এই প্যানেলে প্রবেশ করতে পারেন।" />
+        <div className="max-w-md mx-auto mt-6">
+          <div className="landing-card p-6 sm:p-8">
+            <form className="space-y-4" onSubmit={(e) => {
+              e.preventDefault()
+              if (adminLogin(email, password)) setAuthed(true)
+              else setErr('ইমেইল বা পাসওয়ার্ড ভুল।')
+            }}>
+              <div><label className="label" htmlFor="aemail">ইমেইল *</label><input id="aemail" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
+              <div><label className="label" htmlFor="apass">পাসওয়ার্ড *</label><input id="apass" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+              {err && <p className="text-rose-600 text-sm font-semibold">{err}</p>}
+              <button className="btn-primary w-full">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
+            </form>
+            {isDemoMode() && (
+              <div className="mt-5 bg-amber-50 border border-amber-300 rounded-xl px-4 py-3 text-sm text-amber-800">
+                ডেমো অ্যাডমিন: <b>{DEMO_ADMIN.email}</b> / <b>{DEMO_ADMIN.password}</b><br />
+                <span className="text-xs">লাইভে যাওয়ার আগে এই পাসওয়ার্ড অবশ্যই বদলাতে হবে (README দেখুন)।</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     )
@@ -46,13 +47,12 @@ export default function Admin() {
   return (
     <div>
       <DemoBanner />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold text-white">অ্যাডমিন ড্যাশবোর্ড</h1>
-        <button onClick={() => { adminLogout(); setAuthed(false) }} className="btn-ghost text-sm">লগআউট</button>
-      </div>
-      <div className="flex flex-wrap gap-2 mt-5">
+      <PageHero badge="অ্যাডমিন ড্যাশবোর্ড" title="অ্যাডমিন ড্যাশবোর্ড" sub="অর্ডার, প্রোডাক্ট, পেমেন্ট ও সেটিংস — সব এক জায়গায়।">
+        <button onClick={() => { adminLogout(); setAuthed(false) }} className="bg-white text-[#0b4ed8] font-bold px-5 py-2.5 rounded-xl mt-5">লগআউট</button>
+      </PageHero>
+      <div className="flex flex-wrap gap-2 mt-6">
         {TABS.map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={`px-4 py-2 rounded-full text-sm font-bold ${tab === k ? 'grad-btn text-white' : 'glass text-slate-300'}`}>{label}</button>
+          <button key={k} onClick={() => setTab(k)} className={`tab-pill ${tab === k ? 'grad-btn text-white' : 'bg-white border border-slate-200 text-slate-700'}`}>{label}</button>
         ))}
       </div>
       <div className="mt-6">
@@ -89,32 +89,32 @@ function Overview() {
           ['মোট অর্ডার', stats.total], ['পেন্ডিং', stats.pending], ['প্রসেসিং', stats.processing],
           ['সম্পন্ন', stats.completed], ['ভেরিফাইড রেভিনিউ', `${stats.revenue.toLocaleString('en-IN')}৳`],
         ].map(([label, v]) => (
-          <div key={label} className="glass rounded-2xl p-4 text-center">
-            <p className="text-2xl font-extrabold text-white">{v}</p>
-            <p className="text-xs text-slate-400 mt-1">{label}</p>
+          <div key={label} className="landing-card p-4 text-center">
+            <p className="text-2xl font-extrabold text-slate-900">{v}</p>
+            <p className="text-xs text-slate-500 mt-1">{label}</p>
           </div>
         ))}
       </div>
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
-        <div className="glass rounded-2xl p-5">
-          <h3 className="font-bold text-white">গেম অনুযায়ী বিক্রি</h3>
-          {Object.keys(stats.byGame).length === 0 ? <p className="text-sm text-slate-400 mt-3">এখনো কোনো অর্ডার নেই।</p> : (
+        <div className="landing-card p-5">
+          <h3 className="font-bold text-slate-900">গেম অনুযায়ী বিক্রি</h3>
+          {Object.keys(stats.byGame).length === 0 ? <p className="text-sm text-slate-500 mt-3">এখনো কোনো অর্ডার নেই।</p> : (
             <div className="mt-3 space-y-2">
               {Object.entries(stats.byGame).map(([g, v]) => (
-                <div key={g} className="flex justify-between text-sm"><span className="text-slate-300">{g}</span><b className="text-amber-400">{fmtBDT(v)}</b></div>
+                <div key={g} className="flex justify-between text-sm"><span className="text-slate-600">{g}</span><b className="text-[#f97316]">{fmtBDT(v)}</b></div>
               ))}
             </div>
           )}
         </div>
-        <div className="glass rounded-2xl p-5">
-          <h3 className="font-bold text-white">সাম্প্রতিক অর্ডার</h3>
+        <div className="landing-card p-5">
+          <h3 className="font-bold text-slate-900">সাম্প্রতিক অর্ডার</h3>
           {orders.slice(0, 5).map((o) => (
-            <div key={o.id} className="flex justify-between items-center gap-2 py-2 border-b border-white/5 text-sm">
-              <span className="text-slate-300">{o.id} · {o.productName}</span>
-              <span className="flex items-center gap-2"><b className="text-amber-400">{fmtBDT(o.amount)}</b><StatusBadge status={o.status} /></span>
+            <div key={o.id} className="flex justify-between items-center gap-2 py-2 border-b border-slate-100 text-sm">
+              <span className="text-slate-600">{o.id} · {o.productName}</span>
+              <span className="flex items-center gap-2"><b className="text-[#f97316]">{fmtBDT(o.amount)}</b><StatusBadge status={o.status} /></span>
             </div>
           ))}
-          {orders.length === 0 && <p className="text-sm text-slate-400 mt-3">এখনো কোনো অর্ডার নেই।</p>}
+          {orders.length === 0 && <p className="text-sm text-slate-500 mt-3">এখনো কোনো অর্ডার নেই।</p>}
         </div>
       </div>
     </div>
@@ -144,12 +144,12 @@ function ProductsTab() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <h3 className="font-bold text-white text-lg">প্রোডাক্ট ম্যানেজমেন্ট ({products.length})</h3>
+        <h3 className="font-bold text-slate-900 text-lg">প্রোডাক্ট ম্যানেজমেন্ট ({products.length})</h3>
         <button onClick={() => startEdit(null)} className="btn-primary !py-2 text-sm">+ নতুন প্রোডাক্ট</button>
       </div>
-      {msg && <p className="text-emerald-400 text-sm mt-2">{msg}</p>}
+      {msg && <p className="text-emerald-600 text-sm mt-2">{msg}</p>}
       {editing && (
-        <form onSubmit={save} className="glass rounded-2xl p-5 mt-4 grid sm:grid-cols-2 gap-4">
+        <form onSubmit={save} className="landing-card p-5 mt-4 grid sm:grid-cols-2 gap-4">
           <div><label className="label">নাম *</label><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
           <div><label className="label">পরিমাণ/কোয়ান্টিটি</label><input className="input" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} placeholder="যেমন: 115 ডায়মন্ড" /></div>
           <div><label className="label">দাম (৳) *</label><input className="input" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
@@ -159,8 +159,8 @@ function ProductsTab() {
           <div className="sm:col-span-2"><label className="label">বিবরণ</label><input className="input" value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></div>
           <div><label className="label">ব্যাজ (যেমন: জনপ্রিয়)</label><input className="input" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} /></div>
           <div className="flex gap-4 items-end pb-2">
-            <label className="text-sm text-slate-300 flex gap-2 items-center"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> ফিচার্ড</label>
-            <label className="text-sm text-slate-300 flex gap-2 items-center"><input type="checkbox" checked={form.inStock} onChange={(e) => setForm({ ...form, inStock: e.target.checked })} /> স্টকে আছে</label>
+            <label className="text-sm text-slate-600 flex gap-2 items-center"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> ফিচার্ড</label>
+            <label className="text-sm text-slate-600 flex gap-2 items-center"><input type="checkbox" checked={form.inStock} onChange={(e) => setForm({ ...form, inStock: e.target.checked })} /> স্টকে আছে</label>
           </div>
           <div className="sm:col-span-2 flex gap-3">
             <button className="btn-primary">সংরক্ষণ করুন</button>
@@ -168,17 +168,17 @@ function ProductsTab() {
           </div>
         </form>
       )}
-      <div className="glass rounded-2xl divide-y divide-white/5 mt-4 overflow-hidden">
+      <div className="landing-card divide-y divide-slate-100 mt-4 overflow-hidden">
         {products.map((p) => (
           <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div>
-              <p className="font-bold text-white">{p.name} <span className="text-slate-500 font-normal">· {GAMES[p.game]?.nameBn} · {p.category}</span></p>
+              <p className="font-bold text-slate-900">{p.name} <span className="text-slate-500 font-normal">· {GAMES[p.game]?.nameBn} · {p.category}</span></p>
               <p className="text-xs text-slate-500">{fmtBDT(p.price)}{p.oldPrice ? ` (ছিল ${fmtBDT(p.oldPrice)})` : ''} · {p.inStock ? 'স্টকে আছে' : 'স্টক শেষ'} {p.featured ? '· ফিচার্ড' : ''}</p>
             </div>
             <div className="flex gap-2">
               <button onClick={() => persist(products.map((x) => (x.id === p.id ? { ...x, inStock: !x.inStock } : x)))} className="btn-ghost !py-1.5 !px-3 text-xs">{p.inStock ? 'স্টক বন্ধ' : 'স্টক চালু'}</button>
               <button onClick={() => startEdit(p)} className="btn-ghost !py-1.5 !px-3 text-xs">এডিট</button>
-              <button onClick={() => { if (confirm(`"${p.name}" মুছে ফেলবেন?`)) persist(products.filter((x) => x.id !== p.id)) }} className="btn-ghost !py-1.5 !px-3 text-xs !text-rose-300">মুছুন</button>
+              <button onClick={() => { if (confirm(`"${p.name}" মুছে ফেলবেন?`)) persist(products.filter((x) => x.id !== p.id)) }} className="btn-ghost !py-1.5 !px-3 text-xs !text-rose-600">মুছুন</button>
             </div>
           </div>
         ))}
@@ -211,20 +211,20 @@ function OrdersTab() {
         </select>
       </div>
       <div className="grid lg:grid-cols-5 gap-4 mt-4">
-        <div className="lg:col-span-3 glass rounded-2xl divide-y divide-white/5 overflow-hidden">
-          {list.length === 0 && <p className="p-6 text-slate-400 text-sm">কোনো অর্ডার পাওয়া যায়নি।</p>}
+        <div className="lg:col-span-3 landing-card divide-y divide-slate-100 overflow-hidden">
+          {list.length === 0 && <p className="p-6 text-slate-500 text-sm">কোনো অর্ডার পাওয়া যায়নি।</p>}
           {list.map((o) => (
-            <button key={o.id} onClick={() => { setSelected(o); setNote(o.notes || '') }} className={`w-full text-left px-4 py-3 hover:bg-white/[.03] ${selected?.id === o.id ? 'bg-violet-600/10' : ''}`}>
-              <span className="flex justify-between gap-2"><b className="text-white">{o.id}</b><b className="text-amber-400">{fmtBDT(o.amount)}</b></span>
-              <span className="flex justify-between gap-2 mt-1 text-xs text-slate-400"><span>{o.productName} · UID {o.uid}</span><StatusBadge status={o.status} /></span>
+            <button key={o.id} onClick={() => { setSelected(o); setNote(o.notes || '') }} className={`w-full text-left px-4 py-3 hover:bg-blue-50/60 ${selected?.id === o.id ? 'bg-blue-50' : ''}`}>
+              <span className="flex justify-between gap-2"><b className="text-slate-900">{o.id}</b><b className="text-[#f97316]">{fmtBDT(o.amount)}</b></span>
+              <span className="flex justify-between gap-2 mt-1 text-xs text-slate-500"><span>{o.productName} · UID {o.uid}</span><StatusBadge status={o.status} /></span>
               <span className="text-xs text-slate-500">{fmtDate(o.createdAt)} · {o.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} · {o.paymentStatus}</span>
             </button>
           ))}
         </div>
         <div className="lg:col-span-2">
           {selected ? (
-            <div className="glass rounded-2xl p-5 space-y-3">
-              <h3 className="font-bold text-white text-lg">{selected.id}</h3>
+            <div className="landing-card p-5 space-y-3">
+              <h3 className="font-bold text-slate-900 text-lg">{selected.id}</h3>
               <Detail k="গেম" v={`${selected.gameBn} — ${selected.productName} (${selected.qty})`} />
               <Detail k="Player UID" v={`${selected.uid} (${selected.server || 'BD'})`} />
               <Detail k="মোবাইল" v={selected.mobile} />
@@ -239,7 +239,7 @@ function OrdersTab() {
                 <p className="label">পেমেন্ট যাচাই</p>
                 <div className="flex gap-2">
                   <button onClick={() => update(selected, { paymentStatus: 'Verified', status: 'Processing' })} className="btn-primary !py-2 text-sm flex-1">✓ পেমেন্ট ভেরিফাই</button>
-                  <button onClick={() => update(selected, { paymentStatus: 'Rejected', status: 'Rejected' })} className="btn-ghost !py-2 text-sm flex-1 !text-rose-300">✕ রিজেক্ট</button>
+                  <button onClick={() => update(selected, { paymentStatus: 'Rejected', status: 'Rejected' })} className="btn-ghost !py-2 text-sm flex-1 !text-rose-600">✕ রিজেক্ট</button>
                 </div>
                 <p className="text-xs text-slate-500 mt-2">Transaction ID নিজে যাচাই না করে কখনো ভেরিফাই করবেন না। ভেরিফাই করলে অর্ডার Processing-এ যাবে।</p>
               </div>
@@ -254,10 +254,10 @@ function OrdersTab() {
                 <textarea id="onote" rows={2} className="input" value={note} onChange={(e) => setNote(e.target.value)} />
                 <button onClick={() => update(selected, { notes: note })} className="btn-ghost !py-2 text-sm mt-2">নোট সংরক্ষণ</button>
               </div>
-              {selected.notes && <p className="text-xs text-slate-400">নোট: {selected.notes}</p>}
+              {selected.notes && <p className="text-xs text-slate-500">নোট: {selected.notes}</p>}
             </div>
           ) : (
-            <div className="glass rounded-2xl p-6 text-slate-400 text-sm">বিস্তারিত দেখতে বাম থেকে একটি অর্ডার বেছে নিন।</div>
+            <div className="landing-card p-6 text-slate-500 text-sm">বিস্তারিত দেখতে বাম থেকে একটি অর্ডার বেছে নিন।</div>
           )}
         </div>
       </div>
@@ -265,7 +265,7 @@ function OrdersTab() {
   )
 }
 function Detail({ k, v }) {
-  return <div className="flex justify-between gap-3 text-sm border-b border-white/5 pb-2"><span className="text-slate-400">{k}</span><span className="font-semibold text-white text-right">{v}</span></div>
+  return <div className="flex justify-between gap-3 text-sm border-b border-slate-100 pb-2"><span className="text-slate-500">{k}</span><span className="font-semibold text-slate-900 text-right">{v}</span></div>
 }
 
 function PaymentsTab() {
@@ -276,12 +276,12 @@ function PaymentsTab() {
   }
   return (
     <form onSubmit={save} className="space-y-4 max-w-2xl">
-      {msg && <p className="text-emerald-400 text-sm font-semibold">{msg}</p>}
+      {msg && <p className="text-emerald-600 text-sm font-semibold">{msg}</p>}
       {Object.entries(settings.payments).map(([key, m]) => (
-        <div key={key} className="glass rounded-2xl p-5 space-y-3">
+        <div key={key} className="landing-card p-5 space-y-3">
           <div className="flex justify-between items-center">
-            <h3 className="font-bold text-white text-lg">{key === 'bkash' ? 'bKash' : 'Nagad'}</h3>
-            <label className="text-sm text-slate-300 flex gap-2 items-center"><input type="checkbox" checked={m.enabled} onChange={(e) => setSettings({ ...settings, payments: { ...settings.payments, [key]: { ...m, enabled: e.target.checked } } })} /> চালু</label>
+            <h3 className="font-bold text-slate-900 text-lg">{key === 'bkash' ? 'bKash' : 'Nagad'}</h3>
+            <label className="text-sm text-slate-600 flex gap-2 items-center"><input type="checkbox" checked={m.enabled} onChange={(e) => setSettings({ ...settings, payments: { ...settings.payments, [key]: { ...m, enabled: e.target.checked } } })} /> চালু</label>
           </div>
           <div><label className="label">Send Money নম্বর *</label><input className="input" value={m.number} onChange={(e) => setSettings({ ...settings, payments: { ...settings.payments, [key]: { ...m, number: e.target.value } } })} placeholder="01XXXXXXXXX" /></div>
           <div><label className="label">লেবেল</label><input className="input" value={m.label} onChange={(e) => setSettings({ ...settings, payments: { ...settings.payments, [key]: { ...m, label: e.target.value } } })} /></div>
@@ -303,9 +303,9 @@ function SettingsTab() {
   }
   return (
     <div className="grid lg:grid-cols-2 gap-4">
-      <form onSubmit={save} className="glass rounded-2xl p-5 space-y-4">
-        <h3 className="font-bold text-white text-lg">ওয়েবসাইট সেটিংস</h3>
-        {msg && <p className="text-emerald-400 text-sm font-semibold">{msg}</p>}
+      <form onSubmit={save} className="landing-card p-5 space-y-4">
+        <h3 className="font-bold text-slate-900 text-lg">ওয়েবসাইট সেটিংস</h3>
+        {msg && <p className="text-emerald-600 text-sm font-semibold">{msg}</p>}
         <div><label className="label">অফার ব্যানার</label><input className="input" value={settings.offerBanner} onChange={(e) => setSettings({ ...settings, offerBanner: e.target.value })} /></div>
         <div><label className="label">হিরো শিরোনাম</label><input className="input" value={settings.heroTitle} onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })} /></div>
         <div><label className="label">হিরো সাবটাইটেল</label><textarea rows={2} className="input" value={settings.heroSubtitle} onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })} /></div>
@@ -315,14 +315,14 @@ function SettingsTab() {
         <div><label className="label">ডেলিভারি নোট</label><textarea rows={2} className="input" value={settings.deliveryNote} onChange={(e) => setSettings({ ...settings, deliveryNote: e.target.value })} /></div>
         <button className="btn-primary">সেটিংস সংরক্ষণ করুন</button>
       </form>
-      <div className="glass rounded-2xl p-5">
-        <h3 className="font-bold text-white text-lg">সাপোর্ট মেসেজ ({messages.length})</h3>
-        {messages.length === 0 && <p className="text-sm text-slate-400 mt-3">কোনো মেসেজ আসেনি।</p>}
+      <div className="landing-card p-5">
+        <h3 className="font-bold text-slate-900 text-lg">সাপোর্ট মেসেজ ({messages.length})</h3>
+        {messages.length === 0 && <p className="text-sm text-slate-500 mt-3">কোনো মেসেজ আসেনি।</p>}
         <div className="mt-3 space-y-3 max-h-96 overflow-y-auto">
           {messages.map((m, i) => (
-            <div key={i} className="bg-white/[.04] rounded-xl p-3 text-sm">
-              <p className="font-bold text-white">{m.name} <span className="text-slate-500 font-normal">· {m.mobile || ''} {m.orderId ? `· ${m.orderId}` : ''}</span></p>
-              <p className="text-slate-300 mt-1">{m.message}</p>
+            <div key={i} className="bg-slate-50 rounded-xl p-3 text-sm">
+              <p className="font-bold text-slate-900">{m.name} <span className="text-slate-500 font-normal">· {m.mobile || ''} {m.orderId ? `· ${m.orderId}` : ''}</span></p>
+              <p className="text-slate-600 mt-1">{m.message}</p>
               <p className="text-xs text-slate-500 mt-1">{fmtDate(m.createdAt)}</p>
             </div>
           ))}

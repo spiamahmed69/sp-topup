@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AuthProvider } from './lib/auth.jsx'
-import { Header, Footer } from './components/Layout.jsx'
+import { Header, Footer, FloatingSupport } from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import { FreeFirePage, PubgPage } from './pages/Catalog.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
@@ -23,9 +23,9 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <div className="min-h-screen flex flex-col bg-[#0a0f1e]">
+        <div className="min-h-screen flex flex-col bg-[#EEF4FA]">
           <Header />
-          <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6">
+          <main className="flex-1 w-full max-w-[1240px] mx-auto px-3 sm:px-4 py-6">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/free-fire" element={<FreeFirePage />} />
@@ -48,6 +48,7 @@ export default function App() {
             </Routes>
           </main>
           <Footer />
+          <FloatingSupport />
         </div>
       </BrowserRouter>
     </AuthProvider>
