@@ -3,9 +3,10 @@ import { useEffect } from 'react'
 import { AuthProvider } from './lib/auth.jsx'
 import { Header, Footer, FloatingSupport } from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
-import { FreeFirePage, PubgPage } from './pages/Catalog.jsx'
+import { FreeFirePage, PubgPage, AllProductsPage } from './pages/Catalog.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
 import Checkout from './pages/Checkout.jsx'
+import AddMoney from './pages/AddMoney.jsx'
 import OrderSuccess from './pages/OrderSuccess.jsx'
 import Track from './pages/Track.jsx'
 import { Login, Register, Forgot, Profile, MyOrders } from './pages/AuthPages.jsx'
@@ -28,10 +29,12 @@ export default function App() {
           <main className="flex-1 w-full max-w-[1240px] mx-auto px-3 sm:px-4 py-6">
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/topup" element={<AllProductsPage />} />
               <Route path="/free-fire" element={<FreeFirePage />} />
               <Route path="/pubg" element={<PubgPage />} />
               <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/checkout" element={<Checkout />} />
+              <Route path="/add-money" element={<AddMoney />} />
               <Route path="/order-success/:id" element={<OrderSuccess />} />
               <Route path="/track" element={<Track />} />
               <Route path="/login" element={<Login />} />
