@@ -7,9 +7,9 @@ import { fmtBDT, GAMES } from '../data/products.js'
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 shrink-0">
-      <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0b4ed8] to-[#2563eb] flex items-center justify-center font-extrabold text-white text-lg shadow-md shadow-blue-200">SP</span>
+      <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#2B6BFF] to-[#0B4ED8] flex items-center justify-center font-extrabold text-white text-base shadow-md shadow-blue-200">SP</span>
       <span className="leading-none">
-        <span className="block font-extrabold text-lg tracking-tight text-slate-900">SP <span className="text-[#0b4ed8]">TopUp</span></span>
+        <span className="block font-extrabold text-lg tracking-tight text-slate-900">SP <span className="text-[#0B4ED8]">TopUp</span></span>
         <span className="block text-[11px] text-slate-500">প্রিমিয়াম গেমিং টপ-আপ</span>
       </span>
     </Link>
@@ -19,62 +19,89 @@ export function Logo() {
 const NAV = [
   { to: '/', label: 'হোম' },
   { to: '/free-fire', label: 'UID টপ আপ' },
-  { to: '/pubg', label: 'টপ আপ' },
+  { to: '/topup', label: 'টপ আপ' },
+  { to: '/pubg', label: 'PUBG UC' },
   { to: '/track', label: 'অর্ডার ট্র্যাক' },
   { to: '/contact', label: 'যোগাযোগ' },
 ]
 
-/* ---------- Header: white + solid blue Notice bar ---------- */
+/* ---------- Header: sticky white + closable blue notice bar ---------- */
 
 export function NoticeBar() {
   const [closed, setClosed] = useState(false)
   if (closed) return null
   const text = getSettings().offerBanner
   return (
-    <div className="bg-[#0b4ed8] text-white">
+    <div className="bg-[#0B4ED8] text-white">
       <div className="max-w-[1240px] mx-auto px-3 sm:px-4 py-2 flex items-center gap-3">
-        <span className="bg-white text-[#0b4ed8] text-xs font-extrabold px-2.5 py-1 rounded shrink-0">Notice</span>
-        <div className="overflow-hidden flex-1">
-          <div className="whitespace-nowrap animate-marquee inline-block text-sm font-semibold">
-            <span className="pr-16">{text}</span><span className="pr-16">{text}</span>
-          </div>
-        </div>
+        <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.5v.5H5v-.5l1.8-1.8V10a5.2 5.2 0 0 1 3.9-5V4.5a1.3 1.3 0 0 1 2.6 0V5a5.2 5.2 0 0 1 3.9 5v4.7L19 16.5z" /></svg>
+        <p className="flex-1 text-sm font-semibold truncate">{text}</p>
         <button onClick={() => setClosed(true)} aria-label="বন্ধ করুন" className="text-white/80 hover:text-white font-bold px-1 shrink-0">✕</button>
       </div>
     </div>
   )
 }
 
+const UID_DROPDOWN = [
+  { to: '/free-fire', label: 'Free Fire UID Topup', sub: 'ডায়মন্ড ও মেম্বারশিপ', grad: 'from-orange-500 to-rose-600', icon: 'diamond' },
+  { to: '/pubg', label: 'PUBG UC Topup', sub: 'UC ও রয়্যাল পাস', grad: 'from-amber-400 to-orange-600', icon: 'uc' },
+]
+
 export function Header() {
   const { user, logout } = useAuth()
   const [open, setOpen] = useState(false)
+  const [drop, setDrop] = useState(false)
   const nav = useNavigate()
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
       <div className="max-w-[1240px] mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-3">
         <Logo />
-        <nav className="hidden md:flex items-center gap-1">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => `px-3 py-2 rounded-lg text-sm font-semibold ${isActive ? 'text-[#0b4ed8] bg-blue-50' : 'text-slate-700 hover:text-[#0b4ed8] hover:bg-blue-50'}`}>{n.label}</NavLink>
-          ))}
+        <nav className="hidden md:flex items-center gap-1 text-[15px] font-semibold text-slate-800" aria-label="প্রধান মেনু">
+          <div className="relative">
+            <button onClick={() => setDrop(!drop)} onBlur={() => setTimeout(() => setDrop(false), 150)} className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-[#EEF4FA] hover:text-[#0B4ED8]">
+              Uid Topup
+              <svg viewBox="0 0 24 24" className={`w-4 h-4 transition-transform ${drop ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            {drop && (
+              <div className="absolute left-0 top-full mt-1 w-72 bg-white rounded-xl border border-slate-200 shadow-xl shadow-blue-900/10 p-2 z-50">
+                {UID_DROPDOWN.map((d) => (
+                  <Link key={d.to} to={d.to} onClick={() => setDrop(false)} className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-[#EEF4FA]">
+                    <span className={`w-10 h-10 rounded-lg bg-gradient-to-br ${d.grad} flex items-center justify-center text-white shrink-0`}>
+                      {d.icon === 'diamond'
+                        ? <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M12 2 20 9l-8 13L4 9l8-7zm0 2.6L6.6 9 12 18.6 17.4 9 12 4.6z" /></svg>
+                        : <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.2 2.6 5.4V19a2 2 0 0 0 2 2h4.8a2 2 0 0 0 2-2v-4.6C17.8 13.2 19 11.4 19 9a7 7 0 0 0-7-7z" /></svg>}
+                    </span>
+                    <span>
+                      <span className="block font-bold text-slate-900 text-sm">{d.label}</span>
+                      <span className="block text-xs text-slate-500">{d.sub}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+          <Link to="/topup" className="px-3 py-2 rounded-lg hover:bg-[#EEF4FA] hover:text-[#0B4ED8]">Topup</Link>
+          <Link to="/contact" className="px-3 py-2 rounded-lg hover:bg-[#EEF4FA] hover:text-[#0B4ED8]">Contact</Link>
         </nav>
-        <div className="hidden md:flex items-center gap-2">
+        <div className="flex items-center gap-2">
           {user ? (
             <>
-              <Link to="/my-orders" className="btn-ghost !py-2 !px-3 text-sm">আমার অর্ডার</Link>
-              <Link to="/profile" className="btn-ghost !py-2 !px-3 text-sm">{user.name}</Link>
-              <button onClick={() => { logout(); nav('/') }} className="text-sm text-slate-500 hover:text-slate-900 px-2">লগআউট</button>
+              <Link to="/my-orders" className="hidden sm:inline-flex bg-white border border-slate-300 text-slate-900 font-bold px-4 py-2 rounded-lg text-sm hover:border-[#0B4ED8] hover:text-[#0B4ED8]">আমার অর্ডার</Link>
+              <Link to="/profile" className="hidden sm:inline-flex bg-white border border-slate-300 text-slate-900 font-bold px-4 py-2 rounded-lg text-sm hover:border-[#0B4ED8] hover:text-[#0B4ED8]">{user.name}</Link>
+              <button onClick={() => { logout(); nav('/') }} className="hidden sm:block text-sm text-slate-500 hover:text-slate-900 px-2">লগআউট</button>
             </>
           ) : (
-            <Link to="/login" className="btn-primary !py-2 !px-5 text-sm">Login</Link>
+            <Link to="/login" className="inline-flex bg-[#0B4ED8] hover:bg-[#1447E6] text-white font-bold px-5 py-2 rounded-lg text-sm">Login</Link>
           )}
+          <button className="md:hidden text-slate-900 p-2" onClick={() => setOpen(!open)} aria-label="মেনু">
+            <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
         </div>
-        <button className="md:hidden text-2xl text-slate-900 px-2" onClick={() => setOpen(!open)} aria-label="মেনু">☰</button>
       </div>
       {open && (
         <div className="md:hidden border-t border-slate-200 px-4 py-3 space-y-1 bg-white">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} onClick={() => setOpen(false)} className="block px-3 py-2 rounded-lg text-slate-800 font-semibold hover:bg-blue-50">{n.label}</NavLink>
+            <NavLink key={n.to} to={n.to} onClick={() => setOpen(false)} className="block px-3 py-2 rounded-lg text-slate-800 font-semibold hover:bg-[#EEF4FA]">{n.label}</NavLink>
           ))}
           {user ? (
             <>
@@ -83,7 +110,7 @@ export function Header() {
               <button onClick={() => { logout(); setOpen(false); nav('/') }} className="block px-3 py-2 text-slate-500">লগআউট</button>
             </>
           ) : (
-            <Link to="/login" onClick={() => setOpen(false)} className="btn-primary w-full mt-2">Login</Link>
+            <Link to="/register" onClick={() => setOpen(false)} className="block px-3 py-2 rounded-lg text-slate-800 font-semibold">Sign Up — নতুন অ্যাকাউন্ট খুলুন</Link>
           )}
         </div>
       )}
@@ -92,64 +119,105 @@ export function Header() {
   )
 }
 
-/* ---------- Footer: deep navy ---------- */
+/* ---------- Footer: deep navy gradient, 3 columns ---------- */
 
 export function Footer() {
   const s = getSettings()
   return (
-    <footer className="bg-[#0a2260] text-white mt-16">
-      <div className="max-w-[1240px] mx-auto px-4 py-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-center sm:text-left">
-        <div>
-          <div className="flex items-center gap-2 justify-center sm:justify-start">
-            <span className="w-10 h-10 rounded-xl bg-white flex items-center justify-center font-extrabold text-[#0b4ed8] text-lg">SP</span>
-            <span className="font-extrabold text-lg">SP <span className="text-sky-300">TopUp</span></span>
+    <footer className="mt-16 text-white" style={{ background: 'linear-gradient(180deg,#021B4A,#041E4E)' }}>
+      <div className="max-w-[1240px] mx-auto px-4 py-10">
+        <div className="grid md:grid-cols-3 gap-8">
+          {/* 1. Customer Support */}
+          <div>
+            <h3 className="font-extrabold text-lg">Customer Support</h3>
+            <div className="space-y-3 mt-4">
+              <Link to="/contact" className="flex items-center gap-3 rounded-xl border border-white/25 bg-white/5 px-4 py-3 hover:bg-white/10">
+                <span className="w-10 h-10 rounded-full bg-[#229ED9] flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="currentColor"><path d="M21.9 3.3 2.9 10.6c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.9c.2.7.1.9.8.9l2.7-.3 4.5 3.3c.6.3 1 .1 1.2-.5l3.5-15.4c.3-1.2-.5-1.8-1.3-1.3zM8.6 13.3l10.7-6.7c.5-.3.9-.1.6.2l-9.1 8.2-.4 3.8-1.8-5.5z" /></svg>
+                </span>
+                <span><span className="block font-bold text-sm">Telegram Support</span><span className="block text-xs text-blue-200">{s.supportHours}</span></span>
+              </Link>
+              <Link to="/contact" className="flex items-center gap-3 rounded-xl border border-white/25 bg-white/5 px-4 py-3 hover:bg-white/10">
+                <span className="w-10 h-10 rounded-full bg-[#229ED9] flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="currentColor"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h10v-2c0-1.5-.7-2.8-1.9-3.6A8.6 8.6 0 0 0 8 13zm8 0c-.4 0-.9 0-1.3.1A5.4 5.4 0 0 1 16 17v2h8v-2c0-2.7-5.3-4-8-4z" /></svg>
+                </span>
+                <span><span className="block font-bold text-sm">Telegram Group</span><span className="block text-xs text-blue-200">আপডেট ও অফার পান</span></span>
+              </Link>
+              <Link to="/contact" className="flex items-center gap-3 rounded-xl border border-white/25 bg-white/5 px-4 py-3 hover:bg-white/10">
+                <span className="w-10 h-10 rounded-full bg-[#25D366] flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 0 1 12 4zm-3.2 5.2c-.3 0-.7.1-.9.4-.3.4-.7 1-.7 2s.5 1.9 1.3 2.9c.9 1.1 2 2.1 3.4 2.7 1 .5 1.8.6 2.4.4.6-.2 1-.9 1.2-1.6.1-.4 0-.7-.2-.9l-.5-.4c-.2-.2-.5-.3-.8-.1l-.7.5c-.3.2-.6.2-.9 0-.5-.3-1.6-1.3-2-1.8-.3-.4-.2-.7 0-.9l.5-.7c.2-.3.1-.6 0-.8l-.8-1.2c-.2-.3-.5-.5-.8-.5z" /></svg>
+                </span>
+                <span><span className="block font-bold text-sm">WhatsApp Support</span><span className="block text-xs text-blue-200">২৪/৭ — যেকোনো সময়</span></span>
+              </Link>
+            </div>
           </div>
-          <p className="text-sm text-blue-100/80 mt-3">{s.tagline}। Free Fire ডায়মন্ড ও PUBG UC — শুধু UID দিয়ে, বিকাশ ও নগদে নিরাপদ পেমেন্ট।</p>
-          <p className="text-xs text-blue-100/60 mt-3">খোলার সময়: Mo–Su 00:00–23:59</p>
+          {/* 2. Information */}
+          <div>
+            <h3 className="font-extrabold text-lg">Information</h3>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-4 text-sm">
+              {[
+                ['/', 'Home'], ['/free-fire', 'Free Fire Topup'], ['/pubg', 'PUBG UC Topup'], ['/topup', 'All Topup'],
+                ['/track', 'Track Order'], ['/contact', 'Contact'], ['/terms', 'Terms'], ['/privacy', 'Privacy'],
+                ['/refund', 'Refund Policy'], ['/login', 'Login'], ['/register', 'Register'], ['/admin', 'Admin'],
+              ].map(([to, label]) => (
+                <Link key={to + label} to={to} className="text-blue-200 hover:text-white">{label}</Link>
+              ))}
+            </div>
+            <p className="text-sm text-blue-200 mt-5 leading-relaxed">{s.tagline}। Free Fire ডায়মন্ড ও PUBG UC — শুধু UID দিয়ে, বিকাশ ও নগদে নিরাপদ পেমেন্ট।</p>
+          </div>
+          {/* 3. Stay Connected */}
+          <div>
+            <h3 className="font-extrabold text-lg">Stay Connected</h3>
+            <div className="bg-white text-slate-900 rounded-xl p-5 mt-4">
+              <p className="font-extrabold text-lg">SP TopUp</p>
+              <p className="text-sm text-slate-500 mt-1">{s.supportEmail}</p>
+              <p className="text-sm text-slate-500">{s.supportPhone}</p>
+              <div className="flex gap-3 mt-4">
+                <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" className="w-10 h-10 rounded-full bg-[#1877F2] text-white flex items-center justify-center font-extrabold">f</a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" className="w-10 h-10 rounded-full bg-[#FF0000] text-white flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M23 7.2s-.2-1.6-.9-2.3c-.9-.9-1.9-.9-2.3-1C16.6 3.6 12 3.6 12 3.6s-4.6 0-7.8.3c-.4.1-1.4.1-2.3 1-.7.7-.9 2.3-.9 2.3S.8 9.1.8 11v1.8c0 1.9.2 3.8.2 3.8s.2 1.6.9 2.3c.9.9 2 .9 2.5 1 1.8.2 7.6.3 7.6.3s4.6 0 7.8-.4c.4-.1 1.4-.1 2.3-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8V11c0-1.9-.2-3.8-.2-3.8zM9.8 15.1V8.4l6.2 3.4-6.2 3.3z" /></svg>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-          <h4 className="font-bold mb-1">কাস্টমার সাপোর্ট</h4>
-          <span className="block w-10 h-[3px] bg-[#2563eb] rounded mx-auto sm:mx-0 mb-3" />
-          <ul className="space-y-2 text-sm text-blue-100/80">
-            <li><Link className="hover:text-white" to="/contact">যোগাযোগ ও সাপোর্ট</Link></li>
-            <li><Link className="hover:text-white" to="/track">অর্ডার ট্র্যাক করুন</Link></li>
-            <li><Link className="hover:text-white" to="/free-fire">ফ্রি ফায়ার টপ আপ</Link></li>
-            <li><Link className="hover:text-white" to="/pubg">PUBG UC</Link></li>
-          </ul>
+        <div className="border-t border-white/15 mt-10 pt-5 text-center">
+          <p className="text-sm text-blue-200">© {new Date().getFullYear()} SP TopUp — সর্বস্বত্ব সংরক্ষিত।</p>
+          <div className="flex flex-wrap justify-center gap-2 mt-3">
+            <span className="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1 text-pink-300">bKash</span>
+            <span className="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1 text-orange-300">Nagad</span>
+            <span className="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1 text-blue-200">Send Money</span>
+          </div>
+          <p className="text-[11px] text-blue-300/70 mt-3">SP TopUp Garena বা PUBG-এর অফিসিয়াল পার্টনার নয়; Free Fire ও PUBG Mobile সংশ্লিষ্ট কোম্পানির ট্রেডমার্ক।</p>
+          {isAdminLoggedIn() && <button onClick={() => { adminLogout(); window.location.href = '/' }} className="text-xs text-blue-300 underline mt-3">অ্যাডমিন লগআউট</button>}
         </div>
-        <div>
-          <h4 className="font-bold mb-1">তথ্য</h4>
-          <span className="block w-10 h-[3px] bg-[#2563eb] rounded mx-auto sm:mx-0 mb-3" />
-          <ul className="space-y-2 text-sm text-blue-100/80">
-            <li><Link className="hover:text-white" to="/terms">শর্তাবলী</Link></li>
-            <li><Link className="hover:text-white" to="/privacy">গোপনীয়তা নীতি</Link></li>
-            <li><Link className="hover:text-white" to="/refund">রিফান্ড নীতি</Link></li>
-            <li><Link className="hover:text-white" to="/admin">অ্যাডমিন</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="font-bold mb-1">যোগাযোগ থাকুন</h4>
-          <span className="block w-10 h-[3px] bg-[#2563eb] rounded mx-auto sm:mx-0 mb-3" />
-          <p className="text-sm text-blue-100/80">ইমেইল: {s.supportEmail}</p>
-          <p className="text-sm text-blue-100/80 mt-1">ফোন: {s.supportPhone}</p>
-          <p className="text-sm text-blue-100/80 mt-3">পেমেন্ট: <span className="text-pink-300 font-semibold">bKash</span> ও <span className="text-orange-300 font-semibold">Nagad</span></p>
-          <p className="text-xs text-blue-100/60 mt-3">{s.deliveryNote}</p>
-          {isAdminLoggedIn() && <button onClick={() => { adminLogout(); window.location.href = '/' }} className="text-xs text-blue-200 underline mt-3">অ্যাডমিন লগআউট</button>}
-        </div>
-      </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-blue-100/60 px-4">
-        © {new Date().getFullYear()} SP TopUp — সর্বস্বত্ব সংরক্ষিত। SP TopUp Garena বা PUBG-এর অফিসিয়াল পার্টনার নয়; Free Fire ও PUBG Mobile সংশ্লিষ্ট কোম্পানির ট্রেডমার্ক।
       </div>
     </footer>
   )
 }
 
+/* ---------- Floating support: red headset circle + Telegram/WhatsApp ---------- */
+
 export function FloatingSupport() {
+  const [open, setOpen] = useState(false)
   return (
-    <Link to="/contact" className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-1 group" aria-label="সাপোর্ট">
-      <span className="w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center text-2xl font-bold shadow-lg shadow-red-600/40 group-hover:bg-red-500">?</span>
-      <span className="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded-full px-2 py-0.5 shadow">Support</span>
-    </Link>
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-2">
+      {open && (
+        <div className="flex flex-col items-center gap-2">
+          <Link to="/contact" aria-label="Telegram সাপোর্ট" className="w-12 h-12 rounded-full bg-[#229ED9] text-white flex items-center justify-center shadow-lg hover:scale-105 transition">
+            <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor"><path d="M21.9 3.3 2.9 10.6c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.9c.2.7.1.9.8.9l2.7-.3 4.5 3.3c.6.3 1 .1 1.2-.5l3.5-15.4c.3-1.2-.5-1.8-1.3-1.3zM8.6 13.3l10.7-6.7c.5-.3.9-.1.6.2l-9.1 8.2-.4 3.8-1.8-5.5z" /></svg>
+          </Link>
+          <Link to="/contact" aria-label="WhatsApp সাপোর্ট" className="w-12 h-12 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg hover:scale-105 transition">
+            <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 0 1 12 4zm-3.2 5.2c-.3 0-.7.1-.9.4-.3.4-.7 1-.7 2s.5 1.9 1.3 2.9c.9 1.1 2 2.1 3.4 2.7 1 .5 1.8.6 2.4.4.6-.2 1-.9 1.2-1.6.1-.4 0-.7-.2-.9l-.5-.4c-.2-.2-.5-.3-.8-.1l-.7.5c-.3.2-.6.2-.9 0-.5-.3-1.6-1.3-2-1.8-.3-.4-.2-.7 0-.9l.5-.7c.2-.3.1-.6 0-.8l-.8-1.2c-.2-.3-.5-.5-.8-.5z" /></svg>
+          </Link>
+        </div>
+      )}
+      <button onClick={() => setOpen(!open)} aria-label="সাপোর্ট" className="relative w-14 h-14 rounded-full bg-[#D32F2F] text-white flex items-center justify-center shadow-lg shadow-red-900/40 hover:bg-[#B71C1C]">
+        <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H6.1A7 7 0 1 1 17.9 11H17a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9zM6 13h1v3H6a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1zm12 0h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-1v-3z" /></svg>
+        <span className="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-[#16A34A] border-2 border-white" aria-hidden="true" />
+      </button>
+      <span className="text-xs font-bold text-slate-700 bg-white/90 rounded-full px-2 py-0.5 shadow">Support</span>
+    </div>
   )
 }
 
@@ -164,13 +232,13 @@ export function DemoBanner() {
 
 /* ---------- Shared landing sections ---------- */
 
-export function PageHero({ badge, title, sub, chips = [], gold = false, children }) {
+export function PageHero({ badge, title, sub, chips = [], large = false, children }) {
   return (
-    <section className={`landing-hero ${gold ? 'landing-hero-gold' : ''}`}>
-      <div className="relative">
+    <section className={`landing-hero ${large ? 'landing-hero-lg' : ''}`}>
+      <div className="relative w-full">
         {badge && <span className="eyebrow">{badge}</span>}
-        <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight text-white mt-3">{title}</h1>
-        {sub && <p className="text-blue-50 mt-3 text-base sm:text-lg max-w-2xl mx-auto">{sub}</p>}
+        <h1 className={`${large ? 'text-3xl sm:text-5xl' : 'text-2xl sm:text-3xl'} font-extrabold leading-tight text-white mt-3`}>{title}</h1>
+        {sub && <p className="text-blue-100 mt-3 text-base sm:text-lg max-w-2xl mx-auto">{sub}</p>}
         {chips.length > 0 && (
           <div className="flex flex-wrap justify-center gap-2 mt-5">
             {chips.map((c) => <span key={c} className="trust-chip">{c}</span>)}
@@ -188,17 +256,19 @@ export function SectionHeader({ title, sub, link, linkLabel, centre = false }) {
       <div className="section-centre">
         <h2>{title}</h2>
         {sub && <p className="text-sm text-slate-500 mt-2">{sub}</p>}
-        {link && <Link to={link} className="inline-block mt-2 text-sm font-bold text-[#0b4ed8] hover:underline">{linkLabel} →</Link>}
+        {link && <Link to={link} className="inline-block mt-2 text-sm font-bold text-[#0B4ED8] hover:underline">{linkLabel} →</Link>}
       </div>
     )
   }
   return (
-    <div className="flex items-end justify-between gap-3">
-      <div>
-        <h2 className="text-2xl font-extrabold text-slate-900">{title}</h2>
-        {sub && <p className="text-sm text-slate-500 mt-1">{sub}</p>}
+    <div>
+      <div className="section-head">
+        <span className="section-head-bar" aria-hidden="true" />
+        <h2>{title}</h2>
+        <span className="section-head-rule" aria-hidden="true" />
+        {link && <Link to={link} className="text-sm font-bold text-[#0B4ED8] hover:underline shrink-0">{linkLabel} →</Link>}
       </div>
-      {link && <Link to={link} className="text-sm font-bold text-[#0b4ed8] hover:underline shrink-0">{linkLabel} →</Link>}
+      {sub && <p className="text-sm text-slate-500 mt-1.5 pl-[18px]">{sub}</p>}
     </div>
   )
 }
@@ -232,7 +302,7 @@ export function HowItWorks() {
           ['৩', 'ডেলিভারি পান', 'পেমেন্ট ভেরিফাই হলেই ৫–৩০ মিনিটে আপনার অ্যাকাউন্টে ডায়মন্ড/UC পৌঁছে যাবে।'],
         ].map(([n, t, d]) => (
           <div key={n} className="landing-card p-5">
-            <span className="w-10 h-10 rounded-full bg-[#0b4ed8] flex items-center justify-center font-extrabold text-white">{n}</span>
+            <span className="w-10 h-10 rounded-full bg-[#0B4ED8] flex items-center justify-center font-extrabold text-white">{n}</span>
             <p className="font-bold text-slate-900 mt-3">{t}</p>
             <p className="text-sm text-slate-500 mt-1">{d}</p>
           </div>
@@ -242,15 +312,22 @@ export function HowItWorks() {
   )
 }
 
+/* 3 pill gradient-blue CTA buttons with icons (WhatsApp / Telegram / Telegram group). */
 export function SupportPills() {
+  const pills = [
+    { label: 'WhatsApp সাপোর্ট', to: '/contact', icon: 'wa' },
+    { label: 'Telegram সাপোর্ট', to: '/contact', icon: 'tg' },
+    { label: 'Telegram গ্রুপ', to: '/contact', icon: 'group' },
+  ]
   return (
-    <section className="grid grid-cols-3 gap-2 sm:gap-3 mt-6">
-      {[
-        ['WhatsApp সাপোর্ট', '/contact'],
-        ['Telegram চ্যানেল', '/contact'],
-        ['সাপোর্ট গ্রুপ', '/contact'],
-      ].map(([label, to]) => (
-        <Link key={label} to={to} className="bg-[#0b4ed8] hover:bg-[#2563eb] text-white text-center text-xs sm:text-sm font-bold rounded-xl px-2 py-3 shadow-sm">{label}</Link>
+    <section className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mt-6">
+      {pills.map((p) => (
+        <Link key={p.label} to={p.to} className="pill-cta text-xs sm:text-sm">
+          {p.icon === 'wa' && <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 0 1 12 4zm-3.2 5.2c-.3 0-.7.1-.9.4-.3.4-.7 1-.7 2s.5 1.9 1.3 2.9c.9 1.1 2 2.1 3.4 2.7 1 .5 1.8.6 2.4.4.6-.2 1-.9 1.2-1.6.1-.4 0-.7-.2-.9l-.5-.4c-.2-.2-.5-.3-.8-.1l-.7.5c-.3.2-.6.2-.9 0-.5-.3-1.6-1.3-2-1.8-.3-.4-.2-.7 0-.9l.5-.7c.2-.3.1-.6 0-.8l-.8-1.2c-.2-.3-.5-.5-.8-.5z" /></svg>}
+          {p.icon === 'tg' && <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor"><path d="M21.9 3.3 2.9 10.6c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.9c.2.7.1.9.8.9l2.7-.3 4.5 3.3c.6.3 1 .1 1.2-.5l3.5-15.4c.3-1.2-.5-1.8-1.3-1.3zM8.6 13.3l10.7-6.7c.5-.3.9-.1.6.2l-9.1 8.2-.4 3.8-1.8-5.5z" /></svg>}
+          {p.icon === 'group' && <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h10v-2c0-1.5-.7-2.8-1.9-3.6A8.6 8.6 0 0 0 8 13zm8 0c-.4 0-.9 0-1.3.1A5.4 5.4 0 0 1 16 17v2h8v-2c0-2.7-5.3-4-8-4z" /></svg>}
+          {p.label}
+        </Link>
       ))}
     </section>
   )
@@ -259,17 +336,17 @@ export function SupportPills() {
 export function PremiumSection() {
   return (
     <section className="mt-10">
-      <SectionHeader centre title="PREMIUM CUSTOMER" sub="প্রিমিয়াম গ্রাহকদের জন্য অগ্রাধিকার সুবিধা" />
+      <SectionHeader centre title="Premium Customer" sub="প্রিমিয়াম গ্রাহকদের জন্য অগ্রাধিকার সুবিধা" />
       <div className="grid sm:grid-cols-2 gap-3 sm:gap-4 mt-6 max-w-3xl mx-auto">
         {[
           { to: '/free-fire', grad: 'from-amber-500 to-orange-600', icon: 'crown', title: 'অগ্রাধিকার ডেলিভারি', sub: 'প্রিমিয়াম অর্ডার আগে ডেলিভারি হয়' },
-          { to: '/contact', grad: 'from-[#0b4ed8] to-[#2563eb]', icon: 'gift', title: '২৪/৭ প্রিমিয়াম সাপোর্ট', sub: 'যেকোনো সমস্যায় দ্রুত উত্তর' },
+          { to: '/contact', grad: 'from-[#2B6BFF] to-[#0B4ED8]', icon: 'gift', title: '২৪/৭ প্রিমিয়াম সাপোর্ট', sub: 'যেকোনো সমস্যায় দ্রুত উত্তর' },
         ].map((c) => (
           <Link key={c.title} to={c.to} className="landing-card overflow-hidden card-hover block">
-            <div className={`tile-art bg-gradient-to-br ${c.grad}`}>
+            <div className={`bg-gradient-to-br ${c.grad} h-40 sm:h-48 flex items-center justify-center text-white`}>
               <span className="relative animate-floaty">{ICONS[c.icon]}</span>
             </div>
-            <div className="px-3 py-3 text-center border-b-2 border-[#2563eb]">
+            <div className="px-3 py-3 text-center border-b-2 border-[#0B4ED8]">
               <p className="font-extrabold text-slate-900 uppercase text-sm tracking-wide">{c.title}</p>
               <p className="text-xs text-slate-500 mt-0.5">{c.sub}</p>
             </div>
@@ -280,15 +357,21 @@ export function PremiumSection() {
   )
 }
 
+/* Wide Telegram-join banner. */
 export function SupportCTA() {
   const s = getSettings()
   return (
-    <section className="mt-10 rounded-xl bg-[#0b4ed8] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
-      <div>
-        <h3 className="text-xl font-extrabold text-white">কোনো সমস্যা বা প্রশ্ন আছে?</h3>
-        <p className="text-blue-100 text-sm mt-1">আমাদের সাপোর্ট টিম ২৪ ঘণ্টা আপনার পাশে আছে। {s.supportHours}</p>
+    <section className="mt-10 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md" style={{ background: 'linear-gradient(90deg,#2B6BFF,#0B4ED8)' }}>
+      <div className="flex items-start gap-4">
+        <span className="w-12 h-12 rounded-full bg-white/20 border border-white/40 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor"><path d="M21.9 3.3 2.9 10.6c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.9c.2.7.1.9.8.9l2.7-.3 4.5 3.3c.6.3 1 .1 1.2-.5l3.5-15.4c.3-1.2-.5-1.8-1.3-1.3zM8.6 13.3l10.7-6.7c.5-.3.9-.1.6.2l-9.1 8.2-.4 3.8-1.8-5.5z" /></svg>
+        </span>
+        <div>
+          <h3 className="text-xl font-extrabold text-white">Telegram গ্রুপে যোগ দিন</h3>
+          <p className="text-blue-100 text-sm mt-1">নতুন অফার, আপডেট ও সাপোর্ট — সব এক জায়গায়। {s.supportHours}</p>
+        </div>
       </div>
-      <Link to="/contact" className="bg-white text-[#0b4ed8] font-bold px-5 py-2.5 rounded-xl shrink-0">সাপোর্টে যোগাযোগ করুন</Link>
+      <Link to="/contact" className="bg-white text-[#0B4ED8] font-bold px-5 py-2.5 rounded-full shrink-0">Join Telegram</Link>
     </section>
   )
 }
@@ -298,7 +381,8 @@ export function Avatar({ name }) {
   return <span className="avatar-circle" aria-hidden="true">{ch}</span>
 }
 
-export function LatestOrders({ limit = 6, title = 'সাম্প্রতিক অর্ডার' }) {
+/* Latest Orders — chapri style: light-grey rounded rows, orange price, #16A34A completed pill. */
+export function LatestOrders({ limit = 10, title = 'Latest Orders' }) {
   const [orders, setOrders] = useState([])
   useEffect(() => { setOrders(latestOrdersForHome()) }, [])
   const list = orders.slice(0, limit)
@@ -306,24 +390,27 @@ export function LatestOrders({ limit = 6, title = 'সাম্প্রতি�
     <section className="mt-10">
       <div className="section-centre">
         <h2>{title}</h2>
-        <p className="text-xs text-slate-500 mt-2">সর্বশেষ আপডেট: এইমাত্র · সাম্প্রতিক {list.length}টি অর্ডার দেখানো হচ্ছে{isDemoMode() ? ' — ডেমো মোডে নমুনা ডেটা দেখানো হচ্ছে।' : ' — আসল অর্ডার থেকে।'}</p>
+        <p className="text-sm text-slate-500 mt-2">সর্বশেষ আপডেট: এইমাত্র · {isDemoMode() ? 'ডেমো মোডে নমুনা ডেটা দেখানো হচ্ছে।' : 'আসল অর্ডার থেকে।'}</p>
       </div>
-      {isDemoMode() && <p className="text-center mt-2"><span className="text-xs bg-amber-100 text-amber-800 border border-amber-300 px-2 py-1 rounded-full font-bold">নমুনা অর্ডার</span></p>}
-      <div className="landing-card divide-y divide-slate-100 mt-5 overflow-hidden">
+      {isDemoMode() && <p className="text-center mt-3"><span className="text-xs bg-amber-100 text-amber-800 border border-amber-300 px-2 py-1 rounded-full font-bold">নমুনা অর্ডার</span></p>}
+      <div className="landing-card p-3 sm:p-4 mt-5">
         {list.length === 0 && <p className="p-6 text-slate-500 text-sm text-center">এখনো কোনো অর্ডার নেই।</p>}
-        {list.map((o) => (
-          <div key={o.id} className="flex items-center gap-3 px-4 py-3">
-            <Avatar name={o.name} />
-            <div className="min-w-0 flex-1">
-              <p className="font-bold text-slate-900 truncate">{o.name || 'গ্রাহক'} <span className="text-slate-500 font-normal">— {o.productName}</span></p>
-              <p className="text-xs text-slate-500">{o.id} · {timeAgo(o.createdAt)}</p>
+        <div className="space-y-2">
+          {list.map((o) => (
+            <div key={o.id} className="flex items-center gap-3 bg-slate-50 rounded-xl px-3 sm:px-4 py-3">
+              <Avatar name={o.name} />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-slate-900 truncate">{o.name || 'গ্রাহক'}</p>
+                <p className="text-xs text-slate-500 truncate">{o.productName} · <span className="font-extrabold text-[#F97316]">{o.amount}৳</span></p>
+                <p className="text-[11px] text-slate-400">ordered {timeAgo(o.createdAt)}</p>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#16A34A] text-white">completed</span>
+                <p className="text-[11px] text-slate-400 mt-1">{fmtDate(o.updatedAt || o.createdAt)}</p>
+              </div>
             </div>
-            <div className="text-right shrink-0">
-              <p className="font-extrabold text-[#f97316]">{o.amount}৳</p>
-              <StatusBadge status={o.status} />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -347,7 +434,7 @@ export const CATEGORY_META = {
   weekly: { gradient: 'from-violet-500 to-purple-700', icon: 'weekly' },
   monthly: { gradient: 'from-fuchsia-500 to-violet-700', icon: 'monthly' },
   'weekly-lite': { gradient: 'from-sky-500 to-indigo-600', icon: 'lite' },
-  'level-up': { gradient: 'from-emerald-500 to-teal-600', icon: 'level' },
+  'level-up': { gradient: 'from-blue-500 to-indigo-600', icon: 'level' },
   special: { gradient: 'from-amber-500 to-orange-600', icon: 'gift' },
   like: { gradient: 'from-pink-500 to-rose-600', icon: 'heart' },
   uc: { gradient: 'from-amber-400 to-orange-600', icon: 'uc' },
@@ -379,7 +466,7 @@ export function CategoryTile({ to, title, sub, gradient, icon }) {
       <div className={`tile-art bg-gradient-to-br ${gradient}`}>
         <span className="relative animate-floaty">{art}</span>
       </div>
-      <div className="px-2 py-2.5 text-center border-b-2 border-[#2563eb]">
+      <div className="px-2 py-2.5 text-center border-b-2 border-[#0B4ED8]">
         <p className="font-extrabold text-slate-900 uppercase text-[11px] sm:text-sm tracking-wide leading-tight">{title}</p>
         <p className="text-[11px] text-slate-500 mt-0.5">{sub}</p>
       </div>
@@ -391,9 +478,9 @@ export function CategoryTileGrid({ game }) {
   const tiles = game === 'pubg' ? PUBG_TILES : FF_TILES
   const base = game === 'pubg' ? '/pubg' : '/free-fire'
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-4">
       {tiles.map((t) => {
-        const meta = CATEGORY_META[t.cat] || { gradient: 'from-[#0b4ed8] to-[#2563eb]', icon: 'diamond' }
+        const meta = CATEGORY_META[t.cat] || { gradient: 'from-[#2B6BFF] to-[#0B4ED8]', icon: 'diamond' }
         const to = t.cat === 'all' ? base : `${base}?cat=${t.cat}`
         return <CategoryTile key={t.title} to={to} title={t.title} sub={t.sub} gradient={meta.gradient} icon={meta.icon} />
       })}
@@ -401,7 +488,24 @@ export function CategoryTileGrid({ game }) {
   )
 }
 
-/* ---------- Product art / cards ---------- */
+/* Coming-soon tile: clearly labelled, disabled, no price, no fake product page. */
+export function ComingSoonTile({ title, sub, gradient, icon }) {
+  const art = ICONS[icon] || ICONS.gift
+  return (
+    <div className="landing-card overflow-hidden opacity-90" aria-disabled="true">
+      <div className={`tile-art bg-gradient-to-br ${gradient}`}>
+        <span className="relative">{art}</span>
+      </div>
+      <div className="px-2 py-2.5 text-center border-b-2 border-slate-200">
+        <p className="font-extrabold text-slate-900 uppercase text-[11px] sm:text-sm tracking-wide leading-tight">{title}</p>
+        <p className="text-[11px] text-slate-500 mt-0.5">{sub}</p>
+        <span className="inline-block mt-1.5 text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full">শীঘ্রই আসছে</span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Product art / cards (chapri style: square image, bold uppercase title, no price) ---------- */
 
 const ICONS = {
   diamond: (
@@ -436,7 +540,7 @@ const ICONS = {
 export function ProductArt({ product, size = 'md' }) {
   const icon = ICONS[product.icon] || ICONS.diamond
   return (
-    <div className={`bg-gradient-to-br ${product.gradient} flex flex-col items-center justify-center text-white relative overflow-hidden ${size === 'lg' ? 'h-52' : 'h-28'}`}>
+    <div className={`bg-gradient-to-br ${product.gradient} flex flex-col items-center justify-center text-white relative overflow-hidden ${size === 'lg' ? 'h-52' : size === 'sq' ? 'aspect-square w-full' : 'h-28'}`}>
       <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 30% 20%, white 0, transparent 40%), radial-gradient(circle at 75% 80%, white 0, transparent 35%)' }} />
       <span className="relative animate-floaty">{icon}</span>
       <span className="relative font-extrabold text-sm mt-1 drop-shadow">{product.qty}</span>
@@ -446,39 +550,26 @@ export function ProductArt({ product, size = 'md' }) {
 }
 
 export function ProductCard({ product }) {
-  const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0
   return (
-    <div className="landing-card overflow-hidden card-hover flex flex-col">
-      <Link to={`/product/${product.id}`} className="block relative">
-        <ProductArt product={product} />
-        {product.badge && <span className="absolute top-2 left-2 bg-amber-500 text-black text-[11px] font-bold px-2 py-0.5 rounded-full">{product.badge}</span>}
-        {discount > 0 && <span className="absolute top-2 right-2 bg-rose-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">-{discount}%</span>}
-        {!product.inStock && <span className="absolute inset-0 bg-black/60 flex items-center justify-center font-bold text-white">স্টক শেষ</span>}
-      </Link>
-      <div className="p-3 sm:p-4 flex flex-col flex-1">
-        <Link to={`/product/${product.id}`} className="font-bold text-slate-900 hover:text-[#0b4ed8] leading-snug text-sm sm:text-base">{product.name}</Link>
-        <p className="hidden sm:block text-xs text-slate-500 mt-1 line-clamp-2 flex-1">{product.desc}</p>
-        <div className="flex items-end gap-2 mt-2 sm:mt-3">
-          <span className="text-base sm:text-lg font-extrabold text-[#f97316]">{fmtBDT(product.price)}</span>
-          {product.oldPrice && <span className="hidden sm:inline text-sm text-slate-400 line-through">{fmtBDT(product.oldPrice)}</span>}
-        </div>
-        <Link to={`/product/${product.id}`} className="btn-primary w-full mt-3 !py-2 text-sm">
-          {product.inStock ? 'এখনই কিনুন' : 'স্টক শেষ'}
-        </Link>
+    <Link to={`/product/${product.id}`} className="landing-card overflow-hidden card-hover block">
+      <ProductArt product={product} size="sq" />
+      <div className="px-2 py-3 text-center border-b-2 border-[#0B4ED8]">
+        <p className="font-extrabold text-slate-900 uppercase text-[11px] sm:text-sm tracking-wide leading-tight">{product.name}</p>
+        <p className="text-[11px] text-slate-500 mt-0.5">{product.qty}</p>
       </div>
-    </div>
+    </Link>
   )
 }
 
 const STATUS_STYLE = {
   Pending: 'bg-amber-100 text-amber-800 border-amber-300',
-  'Payment Verification': 'bg-sky-100 text-sky-800 border-sky-300',
-  Processing: 'bg-blue-100 text-blue-800 border-blue-300',
-  Completed: 'bg-emerald-100 text-emerald-700 border-emerald-300',
+  'Payment Verification': 'bg-blue-100 text-[#0B4ED8] border-blue-300',
+  Processing: 'bg-sky-100 text-sky-800 border-sky-300',
+  Completed: 'bg-[#16A34A] text-white border-[#16A34A]',
   Rejected: 'bg-rose-100 text-rose-700 border-rose-300',
   Cancelled: 'bg-slate-100 text-slate-600 border-slate-300',
   'Pending Verification': 'bg-amber-100 text-amber-800 border-amber-300',
-  Verified: 'bg-emerald-100 text-emerald-700 border-emerald-300',
+  Verified: 'bg-[#16A34A] text-white border-[#16A34A]',
 }
 export function StatusBadge({ status }) {
   return <span className={`inline-block text-xs font-bold px-2.5 py-1 rounded-full border ${STATUS_STYLE[status] || 'bg-slate-100 text-slate-600'}`}>{status}</span>
